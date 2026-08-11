@@ -5,7 +5,7 @@ ENV TZ=Etc/UTC
 
 RUN apt-get update && apt-get install -y \
     ros-noetic-pcl-ros ros-noetic-cv-bridge ros-noetic-image-transport \
-    ros-noetic-tf libpcl-dev libopencv-dev cmake build-essential git \
+    ros-noetic-tf ros-noetic-image-geometry libpcl-dev libopencv-dev cmake build-essential git \
     && rm -rf /var/lib/apt/lists/*
 
 # --- Livox-SDK2, vendored dari robot (sudah ter-install system-wide di sana) ---
