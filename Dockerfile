@@ -8,11 +8,16 @@ RUN apt-get update && apt-get install -y \
 WORKDIR /root/catkin_ws/src
 RUN git clone https://github.com/hku-mars/FAST-Calib.git
 
-# Mid-360 -> Livox-SDK2 + livox_ros_driver2
-RUN git clone https://github.com/Livox-SDK/Livox-SDK2.git /root/Livox-SDK2 && \
-    cd /root/Livox-SDK2 && mkdir build && cd build && cmake .. && make -j$(nproc) && make install
-RUN git clone https://github.com/Livox-SDK/livox_ros_driver2.git livox_ros_driver2
+# --- Livox-SDK2, vendored dari robot (sudah ter-install system-wide di sana) ---
+COPY livox-bundle/sdk2/include /usr/local/include
+COPY livox-bundle/sdk2/lib /usr/local/lib
+RUN ldconfig
+
+# --- livox_ros_driver2, vendored dari mall_inspection_ws, di-set ke mode ROS1 ---
+COPY livox-bundle/livox_ros_driver2 /root/catkin_ws/src/livox_ros_driver2
+WORKDIR /root/catkin_ws/src/livox_ros_driver2
+RUN cp -f package_ROS1.xml package.xml
 
 WORKDIR /root/catkin_ws
-RUN /bin/bash -c "source /opt/ros/noetic/setup.bash && catkin_make"
+RUN /bin/bash -c "source /opt/ros/noetic/setup.bash && catkin_make -DROS_EDITION=ROS1"
 CMD ["bash"]
