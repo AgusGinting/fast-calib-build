@@ -1,0 +1,30 @@
+name: Build ARM64 image
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          platforms: linux/arm64
+          tags: fast-calib-ros1:arm64
+          outputs: type=docker,dest=/tmp/fast-calib-ros1-arm64.tar
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fast-calib-ros1-arm64
+          path: /tmp/fast-calib-ros1-arm64.tar
